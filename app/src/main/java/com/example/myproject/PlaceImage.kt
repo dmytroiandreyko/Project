@@ -16,7 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.unit.dp
+import com.example.myproject.ui.theme.sizes
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
 
@@ -30,7 +30,7 @@ fun PlaceImage(
         mutableStateOf<AsyncImagePainter.State>(AsyncImagePainter.State.Empty)
     }
     Box(
-        modifier = modifier.background(MaterialTheme.colorScheme.surfaceVariant),
+        modifier = modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest),
         contentAlignment = Alignment.Center
     ) {
         if (imageState !is AsyncImagePainter.State.Success) {
@@ -40,7 +40,7 @@ fun PlaceImage(
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
-                    .size(48.dp)
+                    .size(MaterialTheme.sizes.placeholderIcon)
                     .alpha(if (isLoading) 0.3f else 0.6f)
             )
         }

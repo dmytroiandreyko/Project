@@ -70,11 +70,10 @@ release.keyPassword=<пароль ключа>
 
 Якщо цих рядків немає, release збереться непідписаним.
 
-Новий ключ (RSA 4096, строк дії 10 000 днів, тобто понад 27 років):
+Новий ключ (RSA 4096, строк дії 10 000 днів, тобто понад 27 років) створюється однією командою, яка працює і в PowerShell, і в bash. Запускайте її поза папкою проєкту, щоб keystore не опинився в репозиторії:
 
 ```
-keytool -genkeypair -v -keystore mista-pamyatky-release.jks -storetype PKCS12 \
-  -alias mista-pamyatky -keyalg RSA -keysize 4096 -validity 10000
+keytool -genkeypair -v -keystore mista-pamyatky-release.jks -storetype PKCS12 -alias mista-pamyatky -keyalg RSA -keysize 4096 -validity 10000
 ```
 
 Збірка APK і AAB:

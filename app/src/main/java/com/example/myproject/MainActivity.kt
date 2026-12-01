@@ -42,6 +42,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -126,15 +127,30 @@ fun MainScreen(
         }
     }
 
+    val compactHeight = isCompactHeight()
+    val searchField: @Composable (Dp) -> Unit = { horizontalPadding ->
+        SearchField(
+            query = uiState.query,
+            onQueryChange = viewModel::onQueryChange,
+            onSearch = viewModel::onSearchSubmit,
+            onClear = viewModel::onClearQuery,
+            horizontalPadding = horizontalPadding
+        )
+    }
+
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        text = "Міста й пам'ятки",
-                        style = MaterialTheme.typography.headlineSmall
-                    )
+                    if (compactHeight) {
+                        searchField(MaterialTheme.spacing.none)
+                    } else {
+                        Text(
+                            text = stringResource(R.string.app_name),
+                            style = MaterialTheme.typography.headlineSmall
+                        )
+                    }
                 },
                 actions = {
                     IconButton(onClick = onFavoritesClick) {
@@ -162,12 +178,7 @@ fun MainScreen(
             LazyListState()
         }
         Column(modifier = Modifier.padding(top = padding.calculateTopPadding())) {
-            SearchField(
-                query = uiState.query,
-                onQueryChange = viewModel::onQueryChange,
-                onSearch = viewModel::onSearchSubmit,
-                onClear = viewModel::onClearQuery
-            )
+            if (!compactHeight) searchField(MaterialTheme.spacing.lg)
             CategoryFilterRow(
                 categories = uiState.categories,
                 selected = uiState.selectedCategory,

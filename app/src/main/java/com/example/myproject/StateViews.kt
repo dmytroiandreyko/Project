@@ -2,8 +2,11 @@ package com.example.myproject
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -55,64 +58,70 @@ fun StatusMessage(
     actionIcon: ImageVector? = null,
     prominentAction: Boolean = false
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(MaterialTheme.spacing.xxl),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Surface(
-            shape = CircleShape,
-            color = badgeColor,
-            contentColor = onBadgeColor,
-            modifier = Modifier.size(MaterialTheme.sizes.stateIconBadge)
+    val compactHeight = isCompactHeight()
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight)
+                .padding(MaterialTheme.spacing.xxl),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(MaterialTheme.sizes.stateIcon)
-                )
+            if (!compactHeight) Surface(
+                shape = CircleShape,
+                color = badgeColor,
+                contentColor = onBadgeColor,
+                modifier = Modifier.size(MaterialTheme.sizes.stateIconBadge)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(MaterialTheme.sizes.stateIcon)
+                    )
+                }
             }
-        }
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = MaterialTheme.spacing.xl)
-        )
-        if (body != null) {
             Text(
-                text = body,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = MaterialTheme.spacing.sm)
+                modifier = Modifier.padding(
+                    top = if (compactHeight) MaterialTheme.spacing.none else MaterialTheme.spacing.xl
+                )
             )
-        }
-        val buttonModifier = Modifier.padding(top = MaterialTheme.spacing.xl)
-        val buttonContent: @Composable () -> Unit = {
-            if (actionIcon != null) {
-                Icon(
-                    imageVector = actionIcon,
-                    contentDescription = null,
-                    modifier = Modifier.size(ButtonDefaults.IconSize)
-                )
+            if (body != null) {
                 Text(
-                    text = actionLabel,
-                    modifier = Modifier.padding(start = ButtonDefaults.IconSpacing)
+                    text = body,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = MaterialTheme.spacing.sm)
                 )
-            } else {
-                Text(actionLabel)
             }
-        }
-        if (prominentAction) {
-            Button(onClick = onAction, modifier = buttonModifier) { buttonContent() }
-        } else {
-            FilledTonalButton(onClick = onAction, modifier = buttonModifier) { buttonContent() }
+            val buttonModifier = Modifier.padding(top = MaterialTheme.spacing.xl)
+            val buttonContent: @Composable () -> Unit = {
+                if (actionIcon != null) {
+                    Icon(
+                        imageVector = actionIcon,
+                        contentDescription = null,
+                        modifier = Modifier.size(ButtonDefaults.IconSize)
+                    )
+                    Text(
+                        text = actionLabel,
+                        modifier = Modifier.padding(start = ButtonDefaults.IconSpacing)
+                    )
+                } else {
+                    Text(actionLabel)
+                }
+            }
+            if (prominentAction) {
+                Button(onClick = onAction, modifier = buttonModifier) { buttonContent() }
+            } else {
+                FilledTonalButton(onClick = onAction, modifier = buttonModifier) { buttonContent() }
+            }
         }
     }
 }

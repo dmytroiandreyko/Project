@@ -1,6 +1,8 @@
 package com.example.myproject
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -11,6 +13,8 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,21 +59,18 @@ fun AppNavHost() {
     val currentDestination = backStackEntry?.destination
     val showBottomBar = TopLevelDestination.entries.any { currentDestination.isOn(it) }
 
+    val compactHeight = isCompactHeight()
+
     Scaffold(
         bottomBar = {
-            if (showBottomBar) {
+            if (showBottomBar && !compactHeight) {
                 NavigationBar {
                     TopLevelDestination.entries.forEach { destination ->
                         val selected = currentDestination.isOn(destination)
                         NavigationBarItem(
                             selected = selected,
                             onClick = { navController.navigateToTopLevel(destination) },
-                            icon = {
-                                Icon(
-                                    imageVector = if (selected) destination.selectedIcon else destination.unselectedIcon,
-                                    contentDescription = null
-                                )
-                            },
+                            icon = { DestinationIcon(destination, selected) },
                             label = { Text(destination.label) }
                         )
                     }
@@ -78,37 +79,63 @@ fun AppNavHost() {
         }
     ) { padding ->
         val bottomPadding = PaddingValues(bottom = padding.calculateBottomPadding())
-        NavHost(
-            navController = navController,
-            startDestination = Routes.MAIN,
-            modifier = Modifier
-                .padding(bottomPadding)
-                .consumeWindowInsets(bottomPadding)
-        ) {
-            composable(Routes.MAIN) {
-                MainScreen(
-                    onItemClick = { place -> navController.navigate(Routes.details(place.id)) },
-                    onSettingsClick = { navController.navigate(Routes.SETTINGS) },
-                    onFavoritesClick = { navController.navigateToTopLevel(TopLevelDestination.FAVORITES) }
-                )
+        Row {
+            if (showBottomBar && compactHeight) {
+                NavigationRail {
+                    Spacer(Modifier.weight(1f))
+                    TopLevelDestination.entries.forEach { destination ->
+                        val selected = currentDestination.isOn(destination)
+                        NavigationRailItem(
+                            selected = selected,
+                            onClick = { navController.navigateToTopLevel(destination) },
+                            icon = { DestinationIcon(destination, selected) },
+                            label = { Text(destination.label) }
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                }
             }
-            composable(Routes.FAVORITES) {
-                FavoritesScreen(
-                    onItemClick = { place -> navController.navigate(Routes.details(place.id)) },
-                    onBrowseClick = { navController.navigateToTopLevel(TopLevelDestination.CATALOG) }
-                )
-            }
-            composable(Routes.SETTINGS) {
-                SettingsScreen(onBackClick = { navController.popBackStack() })
-            }
-            composable(
-                route = Routes.DETAILS,
-                arguments = listOf(navArgument(Routes.PLACE_ID_ARG) { type = NavType.IntType })
+            NavHost(
+                navController = navController,
+                startDestination = Routes.MAIN,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(bottomPadding)
+                    .consumeWindowInsets(bottomPadding)
             ) {
-                DetailsScreen(onBackClick = { navController.popBackStack() })
+                composable(Routes.MAIN) {
+                    MainScreen(
+                        onItemClick = { place -> navController.navigate(Routes.details(place.id)) },
+                        onSettingsClick = { navController.navigate(Routes.SETTINGS) },
+                        onFavoritesClick = { navController.navigateToTopLevel(TopLevelDestination.FAVORITES) }
+                    )
+                }
+                composable(Routes.FAVORITES) {
+                    FavoritesScreen(
+                        onItemClick = { place -> navController.navigate(Routes.details(place.id)) },
+                        onBrowseClick = { navController.navigateToTopLevel(TopLevelDestination.CATALOG) }
+                    )
+                }
+                composable(Routes.SETTINGS) {
+                    SettingsScreen(onBackClick = { navController.popBackStack() })
+                }
+                composable(
+                    route = Routes.DETAILS,
+                    arguments = listOf(navArgument(Routes.PLACE_ID_ARG) { type = NavType.IntType })
+                ) {
+                    DetailsScreen(onBackClick = { navController.popBackStack() })
+                }
             }
         }
     }
+}
+
+@Composable
+private fun DestinationIcon(destination: TopLevelDestination, selected: Boolean) {
+    Icon(
+        imageVector = if (selected) destination.selectedIcon else destination.unselectedIcon,
+        contentDescription = null
+    )
 }
 
 private fun NavDestination?.isOn(destination: TopLevelDestination): Boolean =

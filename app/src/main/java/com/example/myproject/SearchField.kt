@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.Dp
 import com.example.myproject.ui.theme.spacing
 
 @Composable
@@ -26,7 +27,8 @@ fun SearchField(
     onQueryChange: (String) -> Unit,
     onSearch: () -> Unit,
     onClear: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    horizontalPadding: Dp = MaterialTheme.spacing.lg
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
     val colors = MaterialTheme.colorScheme
@@ -35,7 +37,7 @@ fun SearchField(
         onValueChange = onQueryChange,
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = MaterialTheme.spacing.lg),
+            .padding(horizontal = horizontalPadding),
         shape = MaterialTheme.shapes.extraLarge,
         textStyle = MaterialTheme.typography.bodyLarge,
         colors = TextFieldDefaults.colors(

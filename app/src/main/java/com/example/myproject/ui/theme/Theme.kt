@@ -22,6 +22,7 @@ data class ExtendedColors(
 
 @Immutable
 data class Spacing(
+    val none: Dp = 0.dp,
     val xs: Dp = 4.dp,
     val sm: Dp = 8.dp,
     val md: Dp = 12.dp,
@@ -34,6 +35,7 @@ data class Spacing(
 data class Sizes(
     val cardImage: Dp = 188.dp,
     val heroImage: Dp = 300.dp,
+    val heroImageCompact: Dp = 200.dp,
     val sheetOverlap: Dp = 28.dp,
     val stateIcon: Dp = 36.dp,
     val stateIconBadge: Dp = 80.dp,

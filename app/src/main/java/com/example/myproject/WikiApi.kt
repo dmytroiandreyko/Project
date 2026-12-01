@@ -36,7 +36,7 @@ interface WikiApi {
 object WikiNetwork {
 
     private const val BASE_URL = "https://uk.wikipedia.org/"
-    private const val USER_AGENT = "MistaPamyatky/1.0 (https://github.com/dmytroiandreyko/Project)"
+    private const val USER_AGENT = "MistaPamyatky/1.0.0 (https://github.com/dmytroiandreyko/Project)"
 
     private val json = Json {
         ignoreUnknownKeys = true

@@ -116,6 +116,7 @@ fun PlaceDetailsContent(
 ) {
     val spacing = MaterialTheme.spacing
     val sizes = MaterialTheme.sizes
+    val heroHeight = if (isCompactHeight()) sizes.heroImageCompact else sizes.heroImage
     val sheetShape = RoundedCornerShape(
         topStart = sizes.sheetOverlap,
         topEnd = sizes.sheetOverlap
@@ -129,7 +130,7 @@ fun PlaceDetailsContent(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(sizes.heroImage)
+                .height(heroHeight)
         ) {
             PlaceImage(
                 url = place.imageUrl,
@@ -152,7 +153,7 @@ fun PlaceDetailsContent(
             color = MaterialTheme.colorScheme.surface,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = sizes.heroImage - sizes.sheetOverlap)
+                .padding(top = heroHeight - sizes.sheetOverlap)
         ) {
             Column(
                 modifier = Modifier.padding(
